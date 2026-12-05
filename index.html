@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movimiento de Cargas en un Campo Eléctrico Uniforme · 3.º EMS</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-sub: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --positive: #dc2626;
+      --negative: #2563eb;
+      --field: #059669;
+      --velocity: #d97706;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --divider: #1e293b;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-sub: #273549;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: #475569;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: #1e3a8a;
+      --positive: #f87171;
+      --negative: #60a5fa;
+      --field: #34d399;
+      --velocity: #fbbf24;
+      --ok: #4ade80;
+      --ok-bg: #14532d;
+      --err: #fca5a5;
+      --err-bg: #7f1d1d;
+      --divider: #94a3b8;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Notación vectorial rigurosa sin caracteres Unicode combinantes */
+    .vec {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+      font-weight: 600;
+      padding-top: 0.22em;
+      margin: 0 0.08em;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.34em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-size: 0.72em;
+      line-height: 1;
+    }
+
+    .radicand {
+      border-top: 1.5px solid currentColor;
+      padding: 0 3px;
+      display: inline-block;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px 4px;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0 4px;
+    }
+
+    /* Encabezado fijo */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .orient-select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      min-height: 44px;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: var(--bg-sub);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    body.dark button.primary {
+      color: #0f172a;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Navegación de pestañas */
+    .tabs-bar {
+      max-width: 1320px;
+      margin: 1rem auto 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-sub);
+      border-color: var(--border);
+      color: var(--text);
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    body.dark .tab-btn.active {
+      color: #0f172a;
+    }
+
+    /* Contenedor principal */
+    main {
+      max-width: 1320px;
+      margin: 1rem auto 2.5rem auto;
+      padding: 0 1.25rem;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .scope-banner {
+      background-color: var(--bg-sub);
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+    }
+
+    /* Layout panorámico >= 768px */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .sim-layout {
+        grid-template-columns: 1.35fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    .card h3 {
+      font-size: 0.98rem;
+      margin: 0.85rem 0 0.45rem 0;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--bg);
+      margin-bottom: 0.75rem;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.86rem;
+      padding: 0.5rem 0.75rem;
+      background-color: var(--bg-sub);
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .control-group {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .readout-badge {
+      background-color: var(--bg-sub);
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 24px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-row button {
+      flex: 1 1 110px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Cuadros de lectura numérica */
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .data-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .data-box .label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .data-box .val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    /* Andamiaje Cuaderno vs Calculadora */
+    .dual-procedure {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    @media (min-width: 768px) {
+      .dual-procedure {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .proc-box {
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .proc-box h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 0.3rem;
+    }
+
+    .proc-step {
+      margin-bottom: 0.55rem;
+    }
+
+    .calc-keys {
+      display: inline-block;
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.15rem 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Preguntas de indagación y autoevaluación */
+    .quiz-section {
+      margin-top: 1.5rem;
+    }
+
+    .score-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--bg-sub);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .score-pill {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .question-box {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .question-title {
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .question-figure {
+      margin: 0.5rem 0 0.85rem 0;
+      padding: 0.65rem;
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .question-figure svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .opt-btn {
+      text-align: left;
+      width: 100%;
+      background-color: var(--bg);
+      font-weight: 500;
+    }
+
+    .opt-btn.correct {
+      background-color: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .opt-btn.incorrect {
+      background-color: var(--err-bg);
+      border-color: var(--err);
+      color: var(--text);
+    }
+
+    .feedback-msg {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.ok {
+      background-color: var(--ok-bg);
+      border-left: 4px solid var(--ok);
+    }
+
+    .feedback-msg.err {
+      background-color: var(--err-bg);
+      border-left: 4px solid var(--err);
+    }
+
+    hr.q-divider {
+      border: 0;
+      height: 4px;
+      background-color: var(--divider);
+      margin: 1.15rem 0;
+      border-radius: 2px;
+    }
+
+    /* Modal Guía Docente */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      max-width: 880px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-body h3 {
+      color: var(--accent);
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-body ul {
+      padding-left: 1.35rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .modal-body li {
+      margin-bottom: 0.35rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-title">
+        <h1>Movimiento de Cargas en un Campo Eléctrico Uniforme</h1>
+        <p id="headerSubtitle">Física · 3.º EMS · Ciencia y Tecnología · Liceo IPOLL · Prof. Ernesto Medeiros</p>
+      </div>
+      <div class="header-actions">
+        <select id="selOrient" class="orient-select" aria-label="Orientación de 3.º EMS">
+          <option value="CT" selected>3.º EMS · Ciencia y Tecnología</option>
+          <option value="CV">3.º EMS · Ciencias de la Vida</option>
+        </select>
+        <button type="button" id="btnGuide">📘 Guía docente</button>
+        <button type="button" id="btnTheme">🌙 Modo oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Secciones del simulador">
+    <button type="button" class="tab-btn active" data-tab="tab1">1. Fundamentos y Fuerza Eléctrica</button>
+    <button type="button" class="tab-btn" data-tab="tab2">2. Trayectoria Parabólica y Leyes</button>
+    <button type="button" class="tab-btn" data-tab="tab3">3. Practicar (Transferencia)</button>
+    <button type="button" class="tab-btn" data-tab="tab4">4. Matemáticas y Componentes</button>
+  </nav>
+
+  <main>
+    <!-- PESTAÑA 1 -->
+    <section id="tab1" class="tab-panel active">
+      <div class="scope-banner">
+        <strong>Alcance del modelo idealizado:</strong> Se considera una partícula puntual con carga eléctrica <em>q</em> y masa <em>m</em> inmersa en una región con campo eléctrico uniforme <span class="vec">E</span> en el vacío. Se desprecia el peso frente a la interacción eléctrica, la resistencia del aire y los efectos de borde en las placas (sin introducir todavía el concepto de diferencia de potencial eléctrico).
+      </div>
+
+      <div class="sim-layout">
+        <div class="card">
+          <h2>Exploración dinámica unidimensional (en la dirección del campo)</h2>
+          <div class="canvas-wrap">
+            <canvas id="canvas1" width="760" height="400"></canvas>
+          </div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="swatch" style="background: var(--field);"></span> <span class="vec">E</span> (Campo eléctrico)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--positive);"></span> <span class="vec">F</span><sub>e</sub> (Fuerza eléctrica)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--velocity);"></span> <span class="vec">v</span> (Velocidad)</span>
+          </div>
+
+          <div class="data-grid">
+            <div class="data-box">
+              <div class="label">Módulo del campo (<em>E</em>)</div>
+              <div class="val" id="t1_E_val">400 N/C</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Dirección y sentido de <span class="vec">E</span></div>
+              <div class="val" id="t1_E_dir">Vertical, sentido −y (abajo)</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Módulo de <span class="vec">F</span><sub>e</sub></div>
+              <div class="val" id="t1_Fe_val">8,0 × 10⁻¹⁶ N</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Dirección y sentido de <span class="vec">F</span><sub>e</sub></div>
+              <div class="val" id="t1_Fe_dir">Vertical, sentido −y (abajo)</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Módulo de aceleración (<em>a</em>)</div>
+              <div class="val" id="t1_a_val">4,0 × 10¹¹ m/s²</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Velocidad instantánea (<em>v</em>)</div>
+              <div class="val" id="t1_v_val">0,0 × 10⁵ m/s</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Controles de simulación</h2>
+          <div class="controls-grid">
+            <div class="control-group">
+              <div class="control-header">
+                <span>Signo y valor de la carga (<em>q</em>)</span>
+                <span class="readout-badge" id="lbl_t1_q">+2,0 × 10⁻¹⁸ C</span>
+              </div>
+              <input type="range" id="rng_t1_q" min="-5" max="5" step="1" value="2" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Intensidad del campo uniforme (<em>E</em>)</span>
+                <span class="readout-badge" id="lbl_t1_E">400 N/C</span>
+              </div>
+              <input type="range" id="rng_t1_E" min="100" max="800" step="50" value="400" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Sentido del campo <span class="vec">E</span> (dirección vertical)</span>
+                <span class="readout-badge" id="lbl_t1_Edir">Hacia −y</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btn_t1_Edown" class="primary">Campo hacia −y (abajo)</button>
+                <button type="button" id="btn_t1_Eup">Campo hacia +y (arriba)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Velocidad inicial (<span class="vec">v</span><sub>0</sub>)</span>
+                <span class="readout-badge" id="lbl_t1_v0">0,0 × 10⁵ m/s</span>
+              </div>
+              <input type="range" id="rng_t1_v0" min="-4" max="4" step="1" value="0" />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="primary" id="btn_t1_play">▶ Iniciar</button>
+              <button type="button" id="btn_t1_pause">⏸ Pausar</button>
+              <button type="button" id="btn_t1_reset">↺ Reiniciar</button>
+            </div>
+
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="chk_t1_lines" checked /> Líneas de campo</label>
+              <label><input type="checkbox" id="chk_t1_vectors" checked /> Vectores <span class="vec">F</span><sub>e</sub> y <span class="vec">v</span></label>
+            </div>
+          </div>
+
+          <div class="proc-box" style="margin-top: 0.9rem;">
+            <h4>Relación vectorial fundamental</h4>
+            <p><span class="vec">F</span><sub>e</sub> = <em>q</em> · <span class="vec">E</span></p>
+            <ul style="padding-left: 1.25rem; margin-top: 0.4rem;">
+              <li><strong>Dirección:</strong> La fuerza eléctrica <span class="vec">F</span><sub>e</sub> siempre tiene la <strong>misma dirección</strong> (recta soporte) que el campo eléctrico <span class="vec">E</span>.</li>
+              <li><strong>Sentido:</strong> Si <em>q</em> &gt; 0, <span class="vec">F</span><sub>e</sub> tiene el <strong>mismo sentido</strong> que <span class="vec">E</span>. Si <em>q</em> &lt; 0, <span class="vec">F</span><sub>e</sub> tiene <strong>sentido opuesto</strong> a <span class="vec">E</span>.</li>
+              <li><strong>Aceleración:</strong> Por la segunda ley de Newton, <span class="vec">a</span> = <span class="vec">F</span><sub>e</sub> / <em>m</em>. Al ser <span class="vec">E</span> uniforme, la aceleración es constante (MRUV).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indagación Guiada Pestaña 1 -->
+      <div class="quiz-section">
+        <div class="score-header">
+          <div>
+            <strong>Indagación guiada · Fundamentos de la interacción electrostática (5 preguntas)</strong>
+            <div style="font-size: 0.86rem; color: var(--text-muted);">Cada respuesta correcta suma 2,0 puntos en escala de 0 a 10.</div>
+          </div>
+          <div class="score-pill" id="score_t1">Puntaje: 0 / 10</div>
+        </div>
+        <div id="quiz_t1_container"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2 -->
+    <section id="tab2" class="tab-panel">
+      <div class="scope-banner">
+        <strong>Modelo de deflexión electrostática (tiro parabólico eléctrico):</strong> Una partícula cargada ingresa con velocidad inicial <span class="vec">v</span><sub>0</sub> horizontal (dirección del eje <em>x</em>, sentido +<em>x</em>) en una región de longitud <em>L</em> con campo eléctrico uniforme <span class="vec">E</span> vertical. Sobre el eje <em>x</em> el movimiento es MRU (<em>a<sub>x</sub></em> = 0); sobre el eje <em>y</em> el movimiento es MRUV (<em>a<sub>y</sub></em> = <em>q E<sub>y</sub> / m</em>).
+      </div>
+
+      <div class="sim-layout">
+        <div class="card">
+          <h2>Trayectoria bidimensional y análisis vectorial</h2>
+          <div class="canvas-wrap">
+            <canvas id="canvas2" width="760" height="400"></canvas>
+          </div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="swatch" style="background: var(--field);"></span> <span class="vec">E</span> (Campo)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--positive);"></span> <span class="vec">F</span><sub>e</sub> (Fuerza)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--velocity);"></span> <span class="vec">v</span>, <span class="vec">v</span><sub>x</sub>, <span class="vec">v</span><sub>y</sub> (Velocidad)</span>
+          </div>
+
+          <div class="data-grid">
+            <div class="data-box">
+              <div class="label">Tiempo de vuelo (<em>t</em>)</div>
+              <div class="val" id="t2_t_val">0,00 ns</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Posición (<em>x</em> ; <em>y</em>)</div>
+              <div class="val" id="t2_pos_val">0,00 cm ; 0,00 cm</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Componente <em>v<sub>x</sub></em></div>
+              <div class="val" id="t2_vx_val">2,00 × 10⁶ m/s</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Componente <em>v<sub>y</sub></em></div>
+              <div class="val" id="t2_vy_val">0,00 × 10⁶ m/s</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Módulo de <span class="vec">v</span></div>
+              <div class="val" id="t2_vmag_val">2,00 × 10⁶ m/s</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Ángulo α respecto a la horizontal</div>
+              <div class="val" id="t2_ang_val">0,0°</div>
+            </div>
+          </div>
+
+          <!-- Andamiaje procedimental dinámico -->
+          <div class="dual-procedure" id="t2_procedure_box"></div>
+        </div>
+
+        <div class="card">
+          <h2>Parámetros del haz y de las placas</h2>
+          <div class="controls-grid">
+            <div class="control-group">
+              <div class="control-header">
+                <span>Carga de la partícula (<em>q</em>)</span>
+                <span class="readout-badge" id="lbl_t2_q">−1,60 × 10⁻¹⁹ C (electrón)</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btn_t2_elec" class="primary">Electrón (−e)</button>
+                <button type="button" id="btn_t2_prot">Protón (+e)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Rapidez inicial horizontal (<em>v</em><sub>0<em>x</em></sub>)</span>
+                <span class="readout-badge" id="lbl_t2_v0">2,0 × 10⁶ m/s</span>
+              </div>
+              <input type="range" id="rng_t2_v0" min="1.0" max="4.0" step="0.2" value="2.0" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Módulo del campo eléctrico (<em>E</em>)</span>
+                <span class="readout-badge" id="lbl_t2_E">300 N/C</span>
+              </div>
+              <input type="range" id="rng_t2_E" min="100" max="600" step="50" value="300" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Sentido del campo <span class="vec">E</span></span>
+                <span class="readout-badge" id="lbl_t2_Edir">Vertical, sentido −y</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btn_t2_Edown" class="primary">Hacia −y (abajo)</button>
+                <button type="button" id="btn_t2_Eup">Hacia +y (arriba)</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="primary" id="btn_t2_play">▶ Lanzar</button>
+              <button type="button" id="btn_t2_pause">⏸ Pausar</button>
+              <button type="button" id="btn_t2_reset">↺ Reiniciar</button>
+            </div>
+
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="chk_t2_trail" checked /> Traza parabólica</label>
+              <label><input type="checkbox" id="chk_t2_comp" checked /> Componentes <span class="vec">v</span><sub>x</sub> y <span class="vec">v</span><sub>y</sub></label>
+            </div>
+          </div>
+
+          <h3>Gráfica en tiempo real: <em>y</em>(<em>t</em>)</h3>
+          <div class="canvas-wrap">
+            <canvas id="canvasGraph" width="520" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indagación Guiada Pestaña 2 -->
+      <div class="quiz-section">
+        <div class="score-header">
+          <div>
+            <strong>Indagación guiada · Movimiento parabólico en campos uniformes (5 preguntas)</strong>
+            <div style="font-size: 0.86rem; color: var(--text-muted);">Cada respuesta correcta suma 2,0 puntos en escala de 0 a 10.</div>
+          </div>
+          <div class="score-pill" id="score_t2">Puntaje: 0 / 10</div>
+        </div>
+        <div id="quiz_t2_container"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: PRACTICAR -->
+    <section id="tab3" class="tab-panel">
+      <div class="scope-banner">
+        <strong>Evaluación de transferencia conceptual y cuantitativa (5 problemas):</strong> Resuelve los problemas en tu cuaderno según tu orientación de 3.º EMS y selecciona la respuesta correcta. Puedes generar nuevos valores numéricos en cualquier momento.
+      </div>
+
+      <div class="score-header">
+        <div>
+          <strong>Banco de autoevaluación · Escala 0 a 10 (5 ítems × 2 puntos)</strong>
+          <div style="font-size: 0.86rem; color: var(--text-muted);">Cada ítem bloquea su respuesta una vez seleccionada y muestra la justificación física.</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <span class="score-pill" id="score_t3">Puntaje: 0 / 10</span>
+          <button type="button" class="primary" id="btn_t3_regen">🔄 Nuevos ejercicios</button>
+        </div>
+      </div>
+
+      <div id="quiz_t3_container"></div>
+    </section>
+
+    <!-- PESTAÑA 4: MATEMÁTICAS Y COMPONENTES -->
+    <section id="tab4" class="tab-panel">
+      <div class="scope-banner">
+        <strong>Herramienta de apoyo matemático:</strong> Composición ortogonal del vector velocidad <span class="vec">v</span> a partir de sus componentes cartesianas <em>v<sub>x</sub></em> y <em>v<sub>y</sub></em>, determinación del módulo <em>v</em> y cálculo del ángulo agudo <em>α</em> respecto a la horizontal.
+      </div>
+
+      <div class="sim-layout">
+        <div class="card">
+          <h2>Representación geométrica de <span class="vec">v</span> y sus componentes</h2>
+          <div class="canvas-wrap">
+            <canvas id="canvas4" width="760" height="400"></canvas>
+          </div>
+          <div class="data-grid">
+            <div class="data-box">
+              <div class="label">Componente horizontal (<em>v<sub>x</sub></em>)</div>
+              <div class="val" id="m4_vx">+3,0 × 10⁶ m/s</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Componente vertical (<em>v<sub>y</sub></em>)</div>
+              <div class="val" id="m4_vy">−4,0 × 10⁶ m/s</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Módulo de <span class="vec">v</span></div>
+              <div class="val" id="m4_v">5,0 × 10⁶ m/s</div>
+            </div>
+            <div class="data-box">
+              <div class="label">Ángulo agudo α (con la horizontal)</div>
+              <div class="val" id="m4_ang">53,1° (4.º cuadrante)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Ajuste interactivo de componentes</h2>
+          <div class="controls-grid">
+            <div class="control-group">
+              <div class="control-header">
+                <span>Componente <em>v<sub>x</sub></em> (en unidades de 10⁶ m/s)</span>
+                <span class="readout-badge" id="lbl_m4_vx">+3,0</span>
+              </div>
+              <input type="range" id="rng_m4_vx" min="-5" max="5" step="0.5" value="3.0" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>Componente <em>v<sub>y</sub></em> (en unidades de 10⁶ m/s)</span>
+                <span class="readout-badge" id="lbl_m4_vy">−4,0</span>
+              </div>
+              <input type="range" id="rng_m4_vy" min="-5" max="5" step="0.5" value="-4.0" />
+            </div>
+          </div>
+
+          <div class="dual-procedure" id="m4_procedure_box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL GUÍA DOCENTE -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="guideTitle">📘 Guía Docente · Movimiento de Cargas en un Campo Eléctrico Uniforme (3.º EMS)</h2>
+        <button type="button" id="btnCloseGuide">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. Fundamentación epistemológica y alcance del modelo idealizado</h3>
+        <p>El estudio del movimiento de partículas cargadas en campos eléctricos uniformes vincula la electrostática con la dinámica clásica en una y dos dimensiones, sin requerir el tratamiento previo de diferencia de potencial eléctrico. En este simulador se explicita:</p>
+        <ul>
+          <li><strong>Uniformidad espacial y temporal del campo:</strong> El vector <span class="vec">E</span> mantiene igual módulo, dirección y sentido en toda la región analizada, omitiendo efectos de borde.</li>
+          <li><strong>Desprecio de la fuerza gravitatoria:</strong> En partículas cargadas de baja masa sometidas a campos eléctricos intensos, el módulo de <span class="vec">F</span><sub>e</sub> supera ampliamente al módulo del peso.</li>
+          <li><strong>Puente energético en Ciencia y Tecnología:</strong> Cuando la fuerza eléctrica tiene componente a favor o en contra del desplazamiento, realiza trabajo mecánico (<em>W</em><sub>e</sub> = <em>F</em><sub>e</sub> · Δ<em>d</em>) que modifica la energía cinética (Δ<em>E</em><sub>c</sub>), preparando la introducción posterior de diferencia de potencial eléctrico y energía potencial eléctrica.</li>
+        </ul>
+
+        <h3>2. Rigor conceptual y notacional</h3>
+        <ul>
+          <li><strong>Distinción entre dirección y sentido:</strong> Se separa claramente la <em>dirección</em> (recta soporte o ángulo respecto a la recta horizontal de referencia) del <em>sentido</em> (hacia +<em>x</em>, −<em>x</em>, +<em>y</em> o −<em>y</em>).</li>
+          <li><strong>Cuaderno vs. calculadora científica:</strong> Se explicitan ambos planos de trabajo, incluyendo el planteo por ejes y la función inversa <code>arctg</code> en el cuaderno junto con la secuencia de teclas en modo <code>DEG</code>.</li>
+        </ul>
+
+        <h3>3. Estrategias de atención a la diversidad (DUA)</h3>
+        <ul>
+          <li>Selector de orientación entre <strong>3.º EMS · Ciencia y Tecnología</strong> y <strong>3.º EMS · Ciencias de la Vida</strong> con contextos diferenciados y 5 preguntas por sección (escala 0 a 10 en pasos de 2 puntos).</li>
+          <li>Representación visual simultánea en lienzo 2D, desglose vectorial, gráfica <em>y</em>(<em>t</em>) y retroalimentación formativa inmediata.</li>
+        </ul>
+
+        <h3>4. Errores conceptuales frecuentes</h3>
+        <ul>
+          <li>Confundir trayectoria parabólica con dirección del campo eléctrico o de la fuerza eléctrica.</li>
+          <li>Olvidar que para <em>q</em> &lt; 0 el vector fuerza eléctrica tiene <strong>sentido opuesto</strong> al campo <span class="vec">E</span>.</li>
+          <li>Mezclar magnitudes horizontales y verticales en las ecuaciones cinemáticas.</li>
+        </ul>
+
+        <h3>5. Sugerencia de secuencia didáctica (90 minutos)</h3>
+        <ul>
+          <li><strong>Apertura (15 min):</strong> Predicción cualitativa sobre la deflexión de cargas positivas y negativas en un campo uniforme.</li>
+          <li><strong>Exploración 1D y 2D (35 min):</strong> Indagación guiada en Pestañas 1 y 2 con registro en el cuaderno.</li>
+          <li><strong>Análisis vectorial y puente energético (20 min):</strong> Uso de Pestaña 4 y discusión de trabajo/energía cinética en Ciencia y Tecnología o aplicaciones de migración de carga en Ciencias de la Vida.</li>
+          <li><strong>Transferencia (20 min):</strong> Resolución de los 5 problemas en Pestaña 3 y puesta en común.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* ================= UTILIDADES DE FORMATO Y TEMA ================= */
+      function fmtComma(num, dec = 2) {
+        return Number(num).toFixed(dec).replace(".", ",");
+      }
+
+      function fmtSci(val, dec = 2) {
+        if (val === 0) return "0,0";
+        const exp = Math.floor(Math.log10(Math.abs(val)));
+        const mant = val / Math.pow(10, exp);
+        return `${fmtComma(mant, dec)} × 10^${exp}`;
+      }
+
+      function fmtSciHTML(val, dec = 2) {
+        if (Math.abs(val) < 1e-30) return "0,0";
+        const exp = Math.floor(Math.log10(Math.abs(val)));
+        const mant = val / Math.pow(10, exp);
+        return `${fmtComma(mant, dec)} × 10<sup>${exp}</sup>`;
+      }
+
+      function getColors() {
+        const dark = document.body.classList.contains("dark");
+        return {
+          bg: dark ? "#0f172a" : "#ffffff",
+          grid: dark ? "#1e293b" : "#f1f5f9",
+          axis: dark ? "#94a3b8" : "#475569",
+          text: dark ? "#f8fafc" : "#0f172a",
+          field: dark ? "#34d399" : "#059669",
+          pos: dark ? "#f87171" : "#dc2626",
+          neg: dark ? "#60a5fa" : "#2563eb",
+          vel: dark ? "#fbbf24" : "#d97706",
+          plateTop: dark ? "#334155" : "#cbd5e1"
+        };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.8, dashed = false) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(12, len * 0.35);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([5, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawVecSymbol(ctx, sym, sub, x, y, color) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.font = "italic bold 16px system-ui, sans-serif";
+        ctx.fillText(sym, x, y);
+        const w = ctx.measureText(sym).width;
+
+        const ay = y - 16;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, ay);
+        ctx.lineTo(x + w + 2, ay);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x + w + 3, ay);
+        ctx.lineTo(x + w - 2, ay - 3);
+        ctx.lineTo(x + w - 2, ay + 3);
+        ctx.closePath();
+        ctx.fill();
+
+        if (sub) {
+          ctx.font = "bold 11px system-ui, sans-serif";
+          ctx.fillText(sub, x + w + 2, y + 4);
+        }
+        ctx.restore();
+      }
+
+      /* ================= ORIENTACIÓN, NAVEGACIÓN Y MODAL ================= */
+      let currentOrient = "CT"; // "CT" = Ciencia y Tecnología, "CV" = Ciencias de la Vida
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          tabPanels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+          drawTab1();
+          drawTab2();
+          drawGraph();
+          drawTab4();
+        });
+      });
+
+      const btnTheme = document.getElementById("btnTheme");
+      btnTheme.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        const isDark = document.body.classList.contains("dark");
+        btnTheme.textContent = isDark ? "☀️ Modo claro" : "🌙 Modo oscuro";
+        drawTab1();
+        drawTab2();
+        drawGraph();
+        drawTab4();
+      });
+
+      const guideModal = document.getElementById("guideModal");
+      document.getElementById("btnGuide").addEventListener("click", () => guideModal.classList.add("open"));
+      document.getElementById("btnCloseGuide").addEventListener("click", () => guideModal.classList.remove("open"));
+      guideModal.addEventListener("click", (e) => {
+        if (e.target === guideModal) guideModal.classList.remove("open");
+      });
+
+      /* ================= PESTAÑA 1: DINÁMICA 1D ================= */
+      const c1 = document.getElementById("canvas1");
+      const ctx1 = c1.getContext("2d");
+
+      const state1 = {
+        qUnit: 2,
+        E: 400,
+        Edir: -1,
+        v0Unit: 0,
+        mass: 2.0e-27,
+        y: 0,
+        v: 0,
+        running: false,
+        lastTs: null
+      };
+
+      function getPhys1() {
+        const q = state1.qUnit * 1e-18;
+        const Ey = state1.E * state1.Edir;
+        const Fy = q * Ey;
+        const ay = Fy / state1.mass;
+        return { q, Ey, Fy, ay };
+      }
+
+      function updateReadouts1() {
+        const { Fy, ay } = getPhys1();
+        const signQ = state1.qUnit > 0 ? "+" : state1.qUnit < 0 ? "−" : "";
+        document.getElementById("lbl_t1_q").innerHTML = `${signQ}${fmtComma(Math.abs(state1.qUnit), 1)} × 10<sup>−18</sup> C`;
+        document.getElementById("lbl_t1_E").textContent = `${state1.E} N/C`;
+        document.getElementById("lbl_t1_Edir").textContent = state1.Edir < 0 ? "Hacia −y" : "Hacia +y";
+
+        const signV0 = state1.v0Unit > 0 ? "+" : state1.v0Unit < 0 ? "−" : "";
+        document.getElementById("lbl_t1_v0").innerHTML = `${signV0}${fmtComma(Math.abs(state1.v0Unit), 1)} × 10<sup>5</sup> m/s`;
+
+        document.getElementById("t1_E_val").textContent = `${state1.E} N/C`;
+        document.getElementById("t1_E_dir").textContent = state1.Edir < 0 ? "Vertical, sentido −y (abajo)" : "Vertical, sentido +y (arriba)";
+        document.getElementById("t1_Fe_val").innerHTML = `${fmtSciHTML(Math.abs(Fy), 1)} N`;
+
+        if (Math.abs(Fy) < 1e-30) {
+          document.getElementById("t1_Fe_dir").textContent = "Nula (sin fuerza eléctrica)";
+        } else {
+          document.getElementById("t1_Fe_dir").textContent = Fy < 0 ? "Vertical, sentido −y (abajo)" : "Vertical, sentido +y (arriba)";
+        }
+
+        document.getElementById("t1_a_val").innerHTML = `${fmtSciHTML(Math.abs(ay), 1)} m/s²`;
+        document.getElementById("t1_v_val").innerHTML = `${fmtSciHTML(Math.abs(state1.v), 1)} m/s`;
+      }
+
+      function reset1() {
+        state1.running = false;
+        state1.lastTs = null;
+        state1.y = 0;
+        state1.v = state1.v0Unit * 1e5;
+        updateReadouts1();
+        drawTab1();
+      }
+
+      function drawTab1() {
+        const col = getColors();
+        const W = c1.width;
+        const H = c1.height;
+        ctx1.clearRect(0, 0, W, H);
+        ctx1.fillStyle = col.bg;
+        ctx1.fillRect(0, 0, W, H);
+
+        const padX = 90;
+        const topPlateY = 48;
+        const botPlateY = H - 48;
+
+        ctx1.fillStyle = col.plateTop;
+        ctx1.fillRect(padX, topPlateY - 12, W - 2 * padX, 12);
+        ctx1.fillRect(padX, botPlateY, W - 2 * padX, 12);
+
+        ctx1.font = "bold 15px system-ui, sans-serif";
+        for (let x = padX + 40; x <= W - padX - 40; x += 75) {
+          ctx1.fillStyle = state1.Edir < 0 ? col.pos : col.neg;
+          ctx1.fillText(state1.Edir < 0 ? "+" : "−", x, topPlateY - 18);
+          ctx1.fillStyle = state1.Edir < 0 ? col.neg : col.pos;
+          ctx1.fillText(state1.Edir < 0 ? "−" : "+", x, botPlateY + 26);
+        }
+
+        if (document.getElementById("chk_t1_lines").checked) {
+          const step = Math.max(55, 130 - state1.E * 0.08);
+          for (let x = padX + 35; x <= W - padX - 35; x += step) {
+            const yStart = state1.Edir < 0 ? topPlateY + 8 : botPlateY - 8;
+            const yEnd = state1.Edir < 0 ? botPlateY - 8 : topPlateY + 8;
+            drawArrow(ctx1, x, yStart, x, yEnd, col.field, 1.5, true);
+          }
+          drawVecSymbol(ctx1, "E", "", W - padX + 16, H / 2, col.field);
+        }
+
+        const cx = W / 2;
+        const cy = H / 2;
+        ctx1.strokeStyle = col.axis;
+        ctx1.lineWidth = 1;
+        ctx1.setLineDash([4, 4]);
+        ctx1.beginPath();
+        ctx1.moveTo(cx - 120, cy);
+        ctx1.lineTo(cx + 120, cy);
+        ctx1.stroke();
+        ctx1.setLineDash([]);
+
+        const scaleY = 130 / 0.08;
+        const py = cy - state1.y * scaleY;
+        const { Fy } = getPhys1();
+
+        if (document.getElementById("chk_t1_vectors").checked) {
+          if (Math.abs(Fy) > 1e-30) {
+            const fLen = Math.min(95, Math.max(28, Math.abs(Fy) * 4.5e16));
+            const fyEnd = Fy > 0 ? py - fLen : py + fLen;
+            drawArrow(ctx1, cx - 24, py, cx - 24, fyEnd, col.pos, 3);
+            drawVecSymbol(ctx1, "F", "e", cx - 54, (py + fyEnd) / 2, col.pos);
+          }
+          if (Math.abs(state1.v) > 1e3) {
+            const vLen = Math.min(95, Math.max(25, Math.abs(state1.v) * 1.4e-4));
+            const vyEnd = state1.v > 0 ? py - vLen : py + vLen;
+            drawArrow(ctx1, cx + 24, py, cx + 24, vyEnd, col.vel, 3);
+            drawVecSymbol(ctx1, "v", "", cx + 36, (py + vyEnd) / 2, col.vel);
+          }
+        }
+
+        const pColor = state1.qUnit > 0 ? col.pos : state1.qUnit < 0 ? col.neg : col.axis;
+        ctx1.beginPath();
+        ctx1.arc(cx, py, 14, 0, Math.PI * 2);
+        ctx1.fillStyle = pColor;
+        ctx1.fill();
+        ctx1.lineWidth = 2;
+        ctx1.strokeStyle = col.bg;
+        ctx1.stroke();
+
+        ctx1.fillStyle = "#ffffff";
+        ctx1.font = "bold 15px system-ui, sans-serif";
+        ctx1.textAlign = "center";
+        ctx1.textBaseline = "middle";
+        ctx1.fillText(state1.qUnit > 0 ? "+" : state1.qUnit < 0 ? "−" : "0", cx, py);
+        ctx1.textAlign = "start";
+        ctx1.textBaseline = "alphabetic";
+      }
+
+      document.getElementById("rng_t1_q").addEventListener("input", (e) => {
+        state1.qUnit = Number(e.target.value);
+        updateReadouts1();
+        drawTab1();
+      });
+      document.getElementById("rng_t1_E").addEventListener("input", (e) => {
+        state1.E = Number(e.target.value);
+        updateReadouts1();
+        drawTab1();
+      });
+      document.getElementById("rng_t1_v0").addEventListener("input", (e) => {
+        state1.v0Unit = Number(e.target.value);
+        reset1();
+      });
+      document.getElementById("btn_t1_Edown").addEventListener("click", () => {
+        state1.Edir = -1;
+        document.getElementById("btn_t1_Edown").classList.add("primary");
+        document.getElementById("btn_t1_Eup").classList.remove("primary");
+        updateReadouts1();
+        drawTab1();
+      });
+      document.getElementById("btn_t1_Eup").addEventListener("click", () => {
+        state1.Edir = 1;
+        document.getElementById("btn_t1_Eup").classList.add("primary");
+        document.getElementById("btn_t1_Edown").classList.remove("primary");
+        updateReadouts1();
+        drawTab1();
+      });
+      document.getElementById("btn_t1_play").addEventListener("click", () => {
+        if (Math.abs(state1.y) >= 0.078) reset1();
+        state1.running = true;
+        state1.lastTs = null;
+      });
+      document.getElementById("btn_t1_pause").addEventListener("click", () => {
+        state1.running = false;
+      });
+      document.getElementById("btn_t1_reset").addEventListener("click", reset1);
+      document.getElementById("chk_t1_lines").addEventListener("change", drawTab1);
+      document.getElementById("chk_t1_vectors").addEventListener("change", drawTab1);
+
+      /* ================= PESTAÑA 2: MOVIMIENTO 2D PARABÓLICO ================= */
+      const c2 = document.getElementById("canvas2");
+      const ctx2 = c2.getContext("2d");
+      const cGraph = document.getElementById("canvasGraph");
+      const ctxG = cGraph.getContext("2d");
+
+      const E_CHARGE = 1.60e-19;
+      const M_ELEC = 9.11e-31;
+      const M_PROT = 1.67e-27;
+
+      const state2 = {
+        isElectron: true,
+        v0x: 2.0e6,
+        E: 300,
+        Edir: -1,
+        L: 0.12,
+        halfGap: 0.045,
+        t: 0,
+        x: 0,
+        y: 0,
+        vy: 0,
+        trail: [],
+        running: false,
+        lastTs: null
+      };
+
+      function getPhys2() {
+        const q = state2.isElectron ? -E_CHARGE : E_CHARGE;
+        const m = state2.isElectron ? M_ELEC : M_PROT;
+        const Ey = state2.E * state2.Edir;
+        const Fy = q * Ey;
+        const ay = Fy / m;
+        return { q, m, Ey, Fy, ay };
+      }
+
+      function updateReadouts2() {
+        const { ay } = getPhys2();
+        document.getElementById("lbl_t2_q").innerHTML = state2.isElectron
+          ? "−1,60 × 10<sup>−19</sup> C (electrón)"
+          : "+1,60 × 10<sup>−19</sup> C (protón)";
+        document.getElementById("lbl_t2_v0").innerHTML = `${fmtComma(state2.v0x / 1e6, 1)} × 10<sup>6</sup> m/s`;
+        document.getElementById("lbl_t2_E").textContent = `${state2.E} N/C`;
+        document.getElementById("lbl_t2_Edir").textContent = state2.Edir < 0 ? "Vertical, sentido −y" : "Vertical, sentido +y";
+
+        const vx = state2.v0x;
+        const vy = state2.vy;
+        const vmag = Math.hypot(vx, vy);
+        const alpha = Math.atan2(Math.abs(vy), Math.abs(vx)) * (180 / Math.PI);
+
+        document.getElementById("t2_t_val").textContent = `${fmtComma(state2.t * 1e9, 2)} ns`;
+        document.getElementById("t2_pos_val").textContent = `${fmtComma(state2.x * 100, 2)} cm ; ${fmtComma(state2.y * 100, 2)} cm`;
+        document.getElementById("t2_vx_val").innerHTML = `${fmtSciHTML(vx, 2)} m/s`;
+        document.getElementById("t2_vy_val").innerHTML = `${vy < 0 ? "−" : "+"}${fmtSciHTML(Math.abs(vy), 2)} m/s`;
+        document.getElementById("t2_vmag_val").innerHTML = `${fmtSciHTML(vmag, 2)} m/s`;
+
+        let sentidoText = "horizontal (+x)";
+        if (vy > 1e2) sentidoText = `${fmtComma(alpha, 1)}° sobre la horizontal (1.ᵉʳ cuadrante)`;
+        else if (vy < -1e2) sentidoText = `${fmtComma(alpha, 1)}° bajo la horizontal (4.º cuadrante)`;
+        document.getElementById("t2_ang_val").textContent = sentidoText;
+
+        const procBox = document.getElementById("t2_procedure_box");
+        const vyAbsStr = fmtSci(Math.abs(vy), 2);
+        const vxAbsStr = fmtSci(Math.abs(vx), 2);
+
+        procBox.innerHTML = `
+          <div class="proc-box">
+            <h4>📓 En el cuaderno (planteo por ejes y ángulo)</h4>
+            <div class="proc-step"><strong>1. Eje horizontal (<em>x</em>, MRU):</strong><br>
+              <em>F<sub>ex</sub></em> = 0 ⇒ <em>a<sub>x</sub></em> = 0 ⇒ <em>v<sub>x</sub></em> = <em>v</em><sub>0<em>x</em></sub> = +${fmtSciHTML(vx, 2)} m/s</div>
+            <div class="proc-step"><strong>2. Eje vertical (<em>y</em>, MRUV):</strong><br>
+              <em>a<sub>y</sub></em> = <span class="frac"><span><em>q</em> · <em>E<sub>y</sub></em></span><span><em>m</em></span></span> = ${ay < 0 ? "−" : "+"}${fmtSciHTML(Math.abs(ay), 2)} m/s²<br>
+              <em>v<sub>y</sub></em> = <em>v</em><sub>0<em>y</em></sub> + <em>a<sub>y</sub></em> · <em>t</em> = ${vy < 0 ? "−" : "+"}${fmtSciHTML(Math.abs(vy), 2)} m/s</div>
+            <div class="proc-step"><strong>3. Módulo y dirección de <span class="vec">v</span>:</strong><br>
+              <em>v</em> = √<span class="radicand"><em>v<sub>x</sub></em>² + <em>v<sub>y</sub></em>²</span> = ${fmtSciHTML(vmag, 2)} m/s<br>
+              arctg(<em>α</em>) = <span class="frac"><span>|<em>v<sub>y</sub></em>|</span><span>|<em>v<sub>x</sub></em>|</span></span> = <span class="frac"><span>${fmtSciHTML(Math.abs(vy), 2)}</span><span>${fmtSciHTML(Math.abs(vx), 2)}</span></span> ⇒ <em>α</em> = ${fmtComma(alpha, 1)}° respecto a la horizontal.</div>
+          </div>
+          <div class="proc-box">
+            <h4>🖩 En la calculadora científica (modo DEG)</h4>
+            <div class="proc-step"><strong>1. Verificar modo angular:</strong><br>
+              Asegurar que en pantalla figure <code>D</code> o <code>DEG</code>.</div>
+            <div class="proc-step"><strong>2. Cálculo de ambos ejes (<em>x</em> e <em>y</em>):</strong><br>
+              Eje <em>x</em>: <span class="calc-keys">${vxAbsStr}</span> (constante)<br>
+              Eje <em>y</em>: <span class="calc-keys">a_y × t =</span></div>
+            <div class="proc-step"><strong>3. Módulo resultante <em>v</em>:</strong><br>
+              <span class="calc-keys">√ ( (${vxAbsStr}) x² + (${vyAbsStr}) x² ) =</span></div>
+            <div class="proc-step"><strong>4. Ángulo agudo <em>α</em> con la horizontal:</strong><br>
+              <span class="calc-keys">SHIFT + tan ( ${vyAbsStr} ÷ ${vxAbsStr} ) =</span><br>
+              <span style="font-size:0.83rem; color: var(--text-muted);">En algunos modelos la tecla inversa figura como <code>INV</code> + <code>tan</code>.</span></div>
+          </div>
+        `;
+      }
+
+      function reset2() {
+        state2.running = false;
+        state2.lastTs = null;
+        state2.t = 0;
+        state2.x = 0;
+        state2.y = 0;
+        state2.vy = 0;
+        state2.trail = [{ x: 0, y: 0, t: 0 }];
+        updateReadouts2();
+        drawTab2();
+        drawGraph();
+      }
+
+      function drawTab2() {
+        const col = getColors();
+        const W = c2.width;
+        const H = c2.height;
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = col.bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        const leftX = 95;
+        const rightX = W - 75;
+        const midY = H / 2;
+        const topY = 55;
+        const botY = H - 55;
+
+        ctx2.fillStyle = col.plateTop;
+        ctx2.fillRect(leftX, topY - 12, rightX - leftX, 12);
+        ctx2.fillRect(leftX, botY, rightX - leftX, 12);
+
+        ctx2.font = "bold 14px system-ui, sans-serif";
+        for (let x = leftX + 35; x <= rightX - 35; x += 75) {
+          ctx2.fillStyle = state2.Edir < 0 ? col.pos : col.neg;
+          ctx2.fillText(state2.Edir < 0 ? "+" : "−", x, topY - 17);
+          ctx2.fillStyle = state2.Edir < 0 ? col.neg : col.pos;
+          ctx2.fillText(state2.Edir < 0 ? "−" : "+", x, botY + 25);
+        }
+
+        const step = Math.max(55, 130 - state2.E * 0.1);
+        for (let x = leftX + 30; x <= rightX - 30; x += step) {
+          const y1 = state2.Edir < 0 ? topY + 6 : botY - 6;
+          const y2 = state2.Edir < 0 ? botY - 6 : topY + 6;
+          drawArrow(ctx2, x, y1, x, y2, col.field, 1.4, true);
+        }
+        drawVecSymbol(ctx2, "E", "", rightX + 14, midY, col.field);
+
+        ctx2.strokeStyle = col.axis;
+        ctx2.lineWidth = 1.2;
+        ctx2.setLineDash([4, 4]);
+        ctx2.beginPath();
+        ctx2.moveTo(leftX - 25, midY);
+        ctx2.lineTo(rightX + 5, midY);
+        ctx2.moveTo(leftX, topY);
+        ctx2.lineTo(leftX, botY);
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+
+        ctx2.fillStyle = col.axis;
+        ctx2.font = "italic 13px system-ui, sans-serif";
+        ctx2.fillText("x", rightX + 8, midY + 4);
+        ctx2.fillText("y", leftX - 14, topY - 4);
+
+        const scaleX = (rightX - leftX) / state2.L;
+        const scaleY = (midY - topY) / state2.halfGap;
+
+        if (document.getElementById("chk_t2_trail").checked && state2.trail.length > 1) {
+          ctx2.save();
+          ctx2.strokeStyle = state2.isElectron ? col.neg : col.pos;
+          ctx2.lineWidth = 2.4;
+          ctx2.beginPath();
+          state2.trail.forEach((pt, idx) => {
+            const px = leftX + pt.x * scaleX;
+            const py = midY - pt.y * scaleY;
+            if (idx === 0) ctx2.moveTo(px, py);
+            else ctx2.lineTo(px, py);
+          });
+          ctx2.stroke();
+          ctx2.restore();
+        }
+
+        const px = leftX + state2.x * scaleX;
+        const py = midY - state2.y * scaleY;
+        const { Fy } = getPhys2();
+
+        if (Math.abs(Fy) > 1e-30) {
+          const fLen = 45;
+          const fyEnd = Fy > 0 ? py - fLen : py + fLen;
+          drawArrow(ctx2, px, py, px, fyEnd, col.pos, 2.5);
+          drawVecSymbol(ctx2, "F", "e", px - 26, fyEnd + (Fy > 0 ? -4 : 14), col.pos);
+        }
+
+        const vxLen = 48;
+        const vyRatio = state2.vy / state2.v0x;
+        const vyLen = Math.max(-75, Math.min(75, vyRatio * vxLen));
+
+        if (document.getElementById("chk_t2_comp").checked) {
+          drawArrow(ctx2, px, py, px + vxLen, py, col.vel, 2, true);
+          drawVecSymbol(ctx2, "v", "x", px + vxLen + 5, py + 4, col.vel);
+
+          if (Math.abs(vyLen) > 5) {
+            drawArrow(ctx2, px, py, px, py - vyLen, col.vel, 2, true);
+            drawVecSymbol(ctx2, "v", "y", px + 6, py - vyLen, col.vel);
+          }
+        }
+
+        drawArrow(ctx2, px, py, px + vxLen, py - vyLen, col.vel, 3);
+        drawVecSymbol(ctx2, "v", "", px + vxLen + 6, py - vyLen - 4, col.vel);
+
+        ctx2.beginPath();
+        ctx2.arc(px, py, 9, 0, Math.PI * 2);
+        ctx2.fillStyle = state2.isElectron ? col.neg : col.pos;
+        ctx2.fill();
+        ctx2.strokeStyle = col.bg;
+        ctx2.lineWidth = 1.5;
+        ctx2.stroke();
+      }
+
+      function drawGraph() {
+        const col = getColors();
+        const W = cGraph.width;
+        const H = cGraph.height;
+        ctxG.clearRect(0, 0, W, H);
+        ctxG.fillStyle = col.bg;
+        ctxG.fillRect(0, 0, W, H);
+
+        const padL = 45;
+        const padR = 25;
+        const midY = H / 2;
+
+        ctxG.strokeStyle = col.axis;
+        ctxG.lineWidth = 1.2;
+        ctxG.beginPath();
+        ctxG.moveTo(padL, 18);
+        ctxG.lineTo(padL, H - 18);
+        ctxG.moveTo(padL, midY);
+        ctxG.lineTo(W - padR, midY);
+        ctxG.stroke();
+
+        ctxG.fillStyle = col.text;
+        ctxG.font = "italic 12px system-ui, sans-serif";
+        ctxG.fillText("y", padL - 16, 22);
+        ctxG.fillText("t", W - padR + 8, midY + 4);
+
+        if (state2.trail.length > 1) {
+          const tMax = state2.L / state2.v0x;
+          const sx = (W - padL - padR) / tMax;
+          const sy = (midY - 22) / state2.halfGap;
+
+          ctxG.strokeStyle = state2.isElectron ? col.neg : col.pos;
+          ctxG.lineWidth = 2.4;
+          ctxG.beginPath();
+          state2.trail.forEach((pt, i) => {
+            const gx = padL + pt.t * sx;
+            const gy = midY - pt.y * sy;
+            if (i === 0) ctxG.moveTo(gx, gy);
+            else ctxG.lineTo(gx, gy);
+          });
+          ctxG.stroke();
+        }
+      }
+
+      document.getElementById("btn_t2_elec").addEventListener("click", () => {
+        state2.isElectron = true;
+        document.getElementById("btn_t2_elec").classList.add("primary");
+        document.getElementById("btn_t2_prot").classList.remove("primary");
+        reset2();
+      });
+      document.getElementById("btn_t2_prot").addEventListener("click", () => {
+        state2.isElectron = false;
+        document.getElementById("btn_t2_prot").classList.add("primary");
+        document.getElementById("btn_t2_elec").classList.remove("primary");
+        reset2();
+      });
+      document.getElementById("rng_t2_v0").addEventListener("input", (e) => {
+        state2.v0x = Number(e.target.value) * 1e6;
+        reset2();
+      });
+      document.getElementById("rng_t2_E").addEventListener("input", (e) => {
+        state2.E = Number(e.target.value);
+        reset2();
+      });
+      document.getElementById("btn_t2_Edown").addEventListener("click", () => {
+        state2.Edir = -1;
+        document.getElementById("btn_t2_Edown").classList.add("primary");
+        document.getElementById("btn_t2_Eup").classList.remove("primary");
+        reset2();
+      });
+      document.getElementById("btn_t2_Eup").addEventListener("click", () => {
+        state2.Edir = 1;
+        document.getElementById("btn_t2_Eup").classList.add("primary");
+        document.getElementById("btn_t2_Edown").classList.remove("primary");
+        reset2();
+      });
+      document.getElementById("btn_t2_play").addEventListener("click", () => {
+        if (state2.x >= state2.L || Math.abs(state2.y) >= state2.halfGap) reset2();
+        state2.running = true;
+        state2.lastTs = null;
+      });
+      document.getElementById("btn_t2_pause").addEventListener("click", () => {
+        state2.running = false;
+      });
+      document.getElementById("btn_t2_reset").addEventListener("click", reset2);
+      document.getElementById("chk_t2_trail").addEventListener("change", drawTab2);
+      document.getElementById("chk_t2_comp").addEventListener("change", drawTab2);
+
+      /* ================= BUCLE DE ANIMACIÓN ================= */
+      function loop(ts) {
+        if (state1.running) {
+          if (!state1.lastTs) state1.lastTs = ts;
+          const realDt = Math.min(0.03, (ts - state1.lastTs) / 1000);
+          state1.lastTs = ts;
+          const simDt = realDt * 4.5e-7;
+          const { ay } = getPhys1();
+          state1.y += state1.v * simDt + 0.5 * ay * simDt * simDt;
+          state1.v += ay * simDt;
+
+          if (Math.abs(state1.y) >= 0.08) {
+            state1.y = Math.sign(state1.y) * 0.08;
+            state1.running = false;
+          }
+          updateReadouts1();
+          drawTab1();
+        }
+
+        if (state2.running) {
+          if (!state2.lastTs) state2.lastTs = ts;
+          const realDt = Math.min(0.03, (ts - state2.lastTs) / 1000);
+          state2.lastTs = ts;
+          const { ay } = getPhys2();
+          const tFlight = state2.L / state2.v0x;
+          const simDt = realDt * (tFlight / 2.2);
+
+          state2.t += simDt;
+          state2.x = state2.v0x * state2.t;
+          state2.y = 0.5 * ay * state2.t * state2.t;
+          state2.vy = ay * state2.t;
+          state2.trail.push({ x: state2.x, y: state2.y, t: state2.t });
+
+          if (state2.x >= state2.L || Math.abs(state2.y) >= state2.halfGap) {
+            state2.running = false;
+          }
+          updateReadouts2();
+          drawTab2();
+          drawGraph();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      /* ================= PESTAÑA 4: MATEMÁTICAS Y COMPONENTES ================= */
+      const c4 = document.getElementById("canvas4");
+      const ctx4 = c4.getContext("2d");
+
+      function updateTab4() {
+        const vx = Number(document.getElementById("rng_m4_vx").value);
+        const vy = Number(document.getElementById("rng_m4_vy").value);
+
+        document.getElementById("lbl_m4_vx").textContent = `${vx > 0 ? "+" : vx < 0 ? "−" : ""}${fmtComma(Math.abs(vx), 1)}`;
+        document.getElementById("lbl_m4_vy").textContent = `${vy > 0 ? "+" : vy < 0 ? "−" : ""}${fmtComma(Math.abs(vy), 1)}`;
+
+        const vmag = Math.hypot(vx, vy);
+        let angText = "Indefinido (vector nulo)";
+        let alphaDeg = 0;
+
+        if (vmag > 0) {
+          if (Math.abs(vx) === 0) {
+            alphaDeg = 90.0;
+            angText = vy > 0 ? "90,0° respecto a la horizontal (semieje +y)" : "90,0° respecto a la horizontal (semieje −y)";
+          } else {
+            alphaDeg = Math.atan2(Math.abs(vy), Math.abs(vx)) * (180 / Math.PI);
+            let quad = "";
+            if (vx > 0 && vy > 0) quad = "(1.ᵉʳ cuadrante)";
+            else if (vx < 0 && vy > 0) quad = "(2.º cuadrante)";
+            else if (vx < 0 && vy < 0) quad = "(3.ᵉʳ cuadrante)";
+            else if (vx > 0 && vy < 0) quad = "(4.º cuadrante)";
+            else quad = "(sobre eje horizontal)";
+            angText = `${fmtComma(alphaDeg, 1)}° ${quad}`;
+          }
+        }
+
+        document.getElementById("m4_vx").innerHTML = `${vx > 0 ? "+" : vx < 0 ? "−" : ""}${fmtComma(Math.abs(vx), 1)} × 10<sup>6</sup> m/s`;
+        document.getElementById("m4_vy").innerHTML = `${vy > 0 ? "+" : vy < 0 ? "−" : ""}${fmtComma(Math.abs(vy), 1)} × 10<sup>6</sup> m/s`;
+        document.getElementById("m4_v").innerHTML = `${fmtComma(vmag, 2)} × 10<sup>6</sup> m/s`;
+        document.getElementById("m4_ang").textContent = angText;
+
+        const absVx = fmtComma(Math.abs(vx), 1);
+        const absVy = fmtComma(Math.abs(vy), 1);
+
+        document.getElementById("m4_procedure_box").innerHTML = `
+          <div class="proc-box">
+            <h4>📓 En el cuaderno</h4>
+            <div class="proc-step"><strong>1. Componentes por eje:</strong><br>
+              <em>v<sub>x</sub></em> = ${vx > 0 ? "+" : vx < 0 ? "−" : ""}${absVx} × 10<sup>6</sup> m/s<br>
+              <em>v<sub>y</sub></em> = ${vy > 0 ? "+" : vy < 0 ? "−" : ""}${absVy} × 10<sup>6</sup> m/s</div>
+            <div class="proc-step"><strong>2. Módulo de <span class="vec">v</span>:</strong><br>
+              <em>v</em> = √<span class="radicand"><em>v<sub>x</sub></em>² + <em>v<sub>y</sub></em>²</span> = ${fmtComma(vmag, 2)} × 10<sup>6</sup> m/s</div>
+            <div class="proc-step"><strong>3. Ángulo agudo <em>α</em> con la horizontal:</strong><br>
+              ${Math.abs(vx) === 0
+                ? "Como <em>v<sub>x</sub></em> = 0, el vector es perpendicular a la horizontal (<em>α</em> = 90,0°)."
+                : `arctg(<em>α</em>) = <span class="frac"><span>|<em>v<sub>y</sub></em>|</span><span>|<em>v<sub>x</sub></em>|</span></span> = <span class="frac"><span>${absVy}</span><span>${absVx}</span></span> ⇒ <em>α</em> = ${fmtComma(alphaDeg, 1)}°`}</div>
+          </div>
+          <div class="proc-box">
+            <h4>🖩 En la calculadora científica (DEG)</h4>
+            <div class="proc-step"><strong>1. Módulo <em>v</em> (en 10<sup>6</sup> m/s):</strong><br>
+              <span class="calc-keys">√ ( (${absVx}) x² + (${absVy}) x² ) =</span></div>
+            <div class="proc-step"><strong>2. Ángulo <em>α</em> con <code>arctg</code>:</strong><br>
+              ${Math.abs(vx) === 0
+                ? "No se divide entre cero; el ángulo es directamente 90°."
+                : `<span class="calc-keys">SHIFT + tan ( ${absVy} ÷ ${absVx} ) =</span>`}</div>
+          </div>
+        `;
+        drawTab4();
+      }
+
+      function drawTab4() {
+        const col = getColors();
+        const W = c4.width;
+        const H = c4.height;
+        ctx4.clearRect(0, 0, W, H);
+        ctx4.fillStyle = col.bg;
+        ctx4.fillRect(0, 0, W, H);
+
+        const cx = W / 2;
+        const cy = H / 2;
+        const scale = 30;
+
+        ctx4.strokeStyle = col.grid;
+        ctx4.lineWidth = 1;
+        for (let x = cx % scale; x < W; x += scale) {
+          ctx4.beginPath(); ctx4.moveTo(x, 0); ctx4.lineTo(x, H); ctx4.stroke();
+        }
+        for (let y = cy % scale; y < H; y += scale) {
+          ctx4.beginPath(); ctx4.moveTo(0, y); ctx4.lineTo(W, y); ctx4.stroke();
+        }
+
+        ctx4.strokeStyle = col.axis;
+        ctx4.lineWidth = 1.6;
+        ctx4.beginPath();
+        ctx4.moveTo(40, cy); ctx4.lineTo(W - 40, cy);
+        ctx4.moveTo(cx, 30); ctx4.lineTo(cx, H - 30);
+        ctx4.stroke();
+
+        ctx4.fillStyle = col.axis;
+        ctx4.font = "italic bold 14px system-ui, sans-serif";
+        ctx4.fillText("x", W - 32, cy + 5);
+        ctx4.fillText("y", cx + 8, 36);
+
+        const vx = Number(document.getElementById("rng_m4_vx").value);
+        const vy = Number(document.getElementById("rng_m4_vy").value);
+        const ex = cx + vx * scale;
+        const ey = cy - vy * scale;
+
+        ctx4.save();
+        ctx4.strokeStyle = col.axis;
+        ctx4.setLineDash([5, 5]);
+        ctx4.beginPath();
+        ctx4.moveTo(ex, cy); ctx4.lineTo(ex, ey);
+        ctx4.moveTo(cx, ey); ctx4.lineTo(ex, ey);
+        ctx4.stroke();
+        ctx4.restore();
+
+        if (Math.abs(vx) > 0) {
+          drawArrow(ctx4, cx, cy, ex, cy, col.neg, 2.5);
+          drawVecSymbol(ctx4, "v", "x", (cx + ex) / 2 - 8, cy + (vy >= 0 ? 22 : -12), col.neg);
+        }
+        if (Math.abs(vy) > 0) {
+          drawArrow(ctx4, cx, cy, cx, ey, col.field, 2.5);
+          drawVecSymbol(ctx4, "v", "y", cx + (vx >= 0 ? -28 : 10), (cy + ey) / 2, col.field);
+        }
+
+        if (Math.hypot(vx, vy) > 0) {
+          drawArrow(ctx4, cx, cy, ex, ey, col.vel, 3.2);
+          drawVecSymbol(ctx4, "v", "", ex + (vx >= 0 ? 8 : -22), ey + (vy >= 0 ? -8 : 18), col.vel);
+
+          if (Math.abs(vx) > 0 && Math.abs(vy) > 0) {
+            const r = 28;
+            const angV = Math.atan2(-vy, vx);
+            const angH = vx > 0 ? 0 : Math.PI;
+            ctx4.save();
+            ctx4.strokeStyle = col.pos;
+            ctx4.lineWidth = 2;
+            ctx4.beginPath();
+            ctx4.arc(cx, cy, r, Math.min(angH, angV), Math.max(angH, angV));
+            ctx4.stroke();
+            ctx4.fillStyle = col.pos;
+            ctx4.font = "italic bold 14px system-ui, sans-serif";
+            ctx4.fillText("α", cx + (vx > 0 ? 34 : -44), cy + (vy > 0 ? -10 : 18));
+            ctx4.restore();
+          }
+        }
+      }
+
+      document.getElementById("rng_m4_vx").addEventListener("input", updateTab4);
+      document.getElementById("rng_m4_vy").addEventListener("input", updateTab4);
+
+      /* ================= ESQUEMAS VECTORIALES PARA PREGUNTAS (SVG) ================= */
+      /* ================= ESQUEMAS VECTORIALES PARA PREGUNTAS (SVG) ================= */
+      function buildQuestionSVG(figType) {
+        if (!figType) return "";
+        const wrapStart = `<div class="question-figure" aria-hidden="true">`;
+        const wrapEnd = `</div>`;
+
+        // Flecha geométrica explícita (sin depender de <marker>)
+        function svgArrow(x1, y1, x2, y2, color, width = 2.2, dashed = false) {
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy);
+          if (len < 4) return "";
+          const ang = Math.atan2(dy, dx);
+          const head = Math.min(10, Math.max(7, len * 0.25));
+          const p1x = (x2 - head * Math.cos(ang - Math.PI / 6)).toFixed(1);
+          const p1y = (y2 - head * Math.sin(ang - Math.PI / 6)).toFixed(1);
+          const p2x = (x2 - head * Math.cos(ang + Math.PI / 6)).toFixed(1);
+          const p2y = (y2 - head * Math.sin(ang + Math.PI / 6)).toFixed(1);
+          const dashAttr = dashed ? `stroke-dasharray="4,3"` : "";
+          return `
+            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" ${dashAttr}/>
+            <polygon points="${x2},${y2} ${p1x},${p1y} ${p2x},${p2y}" fill="${color}"/>
+          `;
+        }
+
+        // Símbolo vectorial con flecha arriba explícita
+        function svgVecLabel(sym, sub, x, y, color, size = 15) {
+          const w = sym.length * (size * 0.62);
+          const ay = y - size + 1;
+          const ax2 = x + w + 3;
+          return `
+            <text x="${x}" y="${y}" fill="${color}" font-weight="bold" font-style="italic" font-size="${size}">${sym}</text>
+            <line x1="${x}" y1="${ay}" x2="${ax2}" y2="${ay}" stroke="${color}" stroke-width="1.5"/>
+            <polygon points="${ax2 + 2},${ay} ${ax2 - 3},${ay - 2.6} ${ax2 - 3},${ay + 2.6}" fill="${color}"/>
+            ${sub ? `<text x="${ax2 + 1}" y="${y + 4}" fill="${color}" font-weight="bold" font-size="${Math.round(size * 0.72)}">${sub}</text>` : ""}
+          `;
+        }
+
+        // Placas paralelas con signos + y - explícitos
+        function svgPlates(x, w, topY, botY, topSign, botSign) {
+          const topCol = topSign === "+" ? "var(--positive)" : "var(--negative)";
+          const botCol = botSign === "+" ? "var(--positive)" : "var(--negative)";
+          let signs = "";
+          for (let sx = x + 28; sx <= x + w - 28; sx += 56) {
+            signs += `<text x="${sx}" y="${topY - 4}" text-anchor="middle" fill="${topCol}" font-weight="bold" font-size="14">${topSign}</text>`;
+            signs += `<text x="${sx}" y="${botY + 19}" text-anchor="middle" fill="${botCol}" font-weight="bold" font-size="14">${botSign}</text>`;
+          }
+          return `
+            <rect x="${x}" y="${topY}" width="${w}" height="7" fill="var(--border)"/>
+            <rect x="${x}" y="${botY}" width="${w}" height="7" fill="var(--border)"/>
+            ${signs}
+          `;
+        }
+
+        const figures = {
+          // 1. Carga negativa en campo vertical hacia -y (Pestaña 1 - Q1)
+          q_neg_E_down: `
+            <svg width="360" height="160" viewBox="0 0 360 160">
+              ${svgPlates(40, 280, 18, 134, "+", "−")}
+              ${svgArrow(80, 28, 80, 130, "var(--field)", 1.8, true)}
+              ${svgArrow(135, 28, 135, 130, "var(--field)", 1.8, true)}
+              ${svgArrow(225, 28, 225, 130, "var(--field)", 1.8, true)}
+              ${svgArrow(280, 28, 280, 130, "var(--field)", 1.8, true)}
+              ${svgVecLabel("E", "", 294, 84, "var(--field)")}
+              <circle cx="180" cy="80" r="13" fill="var(--negative)"/>
+              <text x="180" y="85" text-anchor="middle" fill="#fff" font-weight="bold" font-size="15">−</text>
+              <text x="163" y="109" fill="var(--text)" font-style="italic" font-size="14">q &lt; 0</text>
+            </svg>`,
+
+          // 2. Comparación de intensidad de campo E vs 2E (Pestaña 1 - Q2 y Pestaña 3 - Q4)
+          double_E_field: `
+            <svg width="390" height="155" viewBox="0 0 390 155">
+              ${svgPlates(20, 150, 18, 130, "+", "−")}
+              ${svgArrow(55, 28, 55, 126, "var(--field)", 1.7, true)}
+              ${svgArrow(135, 28, 135, 126, "var(--field)", 1.7, true)}
+              <circle cx="95" cy="77" r="11" fill="var(--positive)"/>
+              <text x="95" y="82" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13">+</text>
+              ${svgVecLabel("E", "", 89, 112, "var(--field)", 14)}
+
+              ${svgPlates(215, 155, 18, 130, "+", "−")}
+              ${svgArrow(235, 28, 235, 126, "var(--field)", 1.7, true)}
+              ${svgArrow(265, 28, 265, 126, "var(--field)", 1.7, true)}
+              ${svgArrow(320, 28, 320, 126, "var(--field)", 1.7, true)}
+              ${svgArrow(350, 28, 350, 126, "var(--field)", 1.7, true)}
+              <circle cx="292" cy="77" r="11" fill="var(--positive)"/>
+              <text x="292" y="82" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13">+</text>
+              <text x="279" y="112" fill="var(--field)" font-weight="bold" font-style="italic" font-size="14">2E</text>
+            </svg>`,
+
+          // 3. Carga positiva con v0 hacia +y y E hacia -y (Pestaña 1 - Q3)
+          q_pos_vup_Edown: `
+            <svg width="360" height="165" viewBox="0 0 360 165">
+              ${svgPlates(40, 280, 18, 140, "+", "−")}
+              ${svgArrow(85, 28, 85, 136, "var(--field)", 1.8, true)}
+              ${svgArrow(275, 28, 275, 136, "var(--field)", 1.8, true)}
+              ${svgVecLabel("E", "", 290, 88, "var(--field)")}
+              <circle cx="180" cy="102" r="13" fill="var(--positive)"/>
+              <text x="180" y="107" text-anchor="middle" fill="#fff" font-weight="bold" font-size="15">+</text>
+              ${svgArrow(180, 87, 180, 40, "var(--velocity)", 2.8, false)}
+              ${svgVecLabel("v", "0", 192, 58, "var(--velocity)")}
+            </svg>`,
+
+          // 4. Partícula neutra q = 0 en campo E (Pestaña 1 - Q4)
+          q_zero_field: `
+            <svg width="360" height="155" viewBox="0 0 360 155">
+              ${svgPlates(40, 280, 18, 130, "+", "−")}
+              ${svgArrow(90, 28, 90, 126, "var(--field)", 1.8, true)}
+              ${svgArrow(270, 28, 270, 126, "var(--field)", 1.8, true)}
+              ${svgVecLabel("E", "", 284, 82, "var(--field)")}
+              <circle cx="145" cy="77" r="12" fill="var(--text-muted)"/>
+              <text x="145" y="82" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13">0</text>
+              ${svgArrow(159, 77, 222, 77, "var(--velocity)", 2.8, false)}
+              ${svgVecLabel("v", "0", 182, 65, "var(--velocity)")}
+              <text x="128" y="107" fill="var(--text)" font-style="italic" font-size="13">q = 0</text>
+            </svg>`,
+
+          // 5. Puente energético CT: desplazamiento Δd a favor de Fe (Pestaña 1 - CT y Pestaña 3 - CT)
+          ct_work_disp: `
+            <svg width="380" height="145" viewBox="0 0 380 145">
+              ${svgArrow(50, 35, 330, 35, "var(--field)", 1.8, true)}
+              ${svgArrow(50, 112, 330, 112, "var(--field)", 1.8, true)}
+              ${svgVecLabel("E", "", 314, 24, "var(--field)", 14)}
+              <circle cx="95" cy="72" r="12" fill="var(--positive)"/>
+              <text x="95" y="77" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">+</text>
+              ${svgArrow(109, 72, 172, 72, "var(--positive)", 2.8, false)}
+              ${svgVecLabel("F", "e", 132, 60, "var(--positive)", 14)}
+              <circle cx="265" cy="72" r="12" fill="none" stroke="var(--positive)" stroke-width="2" stroke-dasharray="3,3"/>
+              ${svgArrow(95, 95, 265, 95, "var(--text)", 1.8, false)}
+              <text x="168" y="128" fill="var(--text)" font-weight="bold" font-style="italic" font-size="14">Δd</text>
+            </svg>`,
+
+          // 6. Ciencias de la Vida: par de iones opuestos en campo eléctrico (Pestaña 1 - CV y Pestaña 3 - CV)
+          cv_ions_field: `
+            <svg width="380" height="160" viewBox="0 0 380 160">
+              ${svgPlates(40, 300, 18, 134, "+", "−")}
+              ${svgArrow(75, 28, 75, 130, "var(--field)", 1.8, true)}
+              ${svgArrow(305, 28, 305, 130, "var(--field)", 1.8, true)}
+              ${svgVecLabel("E", "", 318, 84, "var(--field)", 14)}
+              <circle cx="140" cy="78" r="13" fill="var(--positive)"/>
+              <text x="140" y="83" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">+</text>
+              <text x="108" y="109" fill="var(--text)" font-size="12" font-weight="600">Catión (+q)</text>
+              <circle cx="240" cy="78" r="13" fill="var(--negative)"/>
+              <text x="240" y="83" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">−</text>
+              <text x="210" y="109" fill="var(--text)" font-size="12" font-weight="600">Anión (−q)</text>
+            </svg>`,
+
+          // 7. Deflexión 2D con v0x horizontal y E vertical (Pestaña 2 y Pestaña 3)
+          deflexion_2d: `
+            <svg width="380" height="165" viewBox="0 0 380 165">
+              ${svgPlates(55, 260, 18, 138, "+", "−")}
+              ${svgArrow(110, 28, 110, 134, "var(--field)", 1.7, true)}
+              ${svgArrow(200, 28, 200, 134, "var(--field)", 1.7, true)}
+              ${svgArrow(280, 28, 280, 134, "var(--field)", 1.7, true)}
+              ${svgVecLabel("E", "", 324, 84, "var(--field)", 14)}
+              <path d="M 60 80 Q 190 80 305 34" fill="none" stroke="var(--negative)" stroke-width="2.4"/>
+              <circle cx="60" cy="80" r="9" fill="var(--negative)"/>
+              ${svgArrow(70, 80, 126, 80, "var(--velocity)", 2.8, false)}
+              ${svgVecLabel("v", "0x", 86, 68, "var(--velocity)", 13)}
+              <text x="180" y="128" fill="var(--text)" font-style="italic" font-size="13">L</text>
+            </svg>`,
+
+          // 8. Comparación de deflexión electrón vs protón (Pestaña 2 - Q3)
+          elec_vs_prot: `
+            <svg width="380" height="165" viewBox="0 0 380 165">
+              ${svgPlates(55, 260, 18, 138, "+", "−")}
+              <line x1="55" y1="80" x2="315" y2="80" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4,4"/>
+              <path d="M 60 80 Q 185 78 305 30" fill="none" stroke="var(--negative)" stroke-width="2.4"/>
+              <circle cx="60" cy="80" r="7" fill="var(--negative)"/>
+              <text x="232" y="40" fill="var(--negative)" font-size="12" font-weight="700">Electrón (e⁻)</text>
+              <path d="M 60 80 Q 185 82 305 97" fill="none" stroke="var(--positive)" stroke-width="2.4"/>
+              <text x="232" y="114" fill="var(--positive)" font-size="12" font-weight="700">Protón (p⁺)</text>
+            </svg>`,
+
+          // 9. Gráfica y(t) abriéndose hacia abajo (Pestaña 2 - CV)
+          graph_yt_down: `
+            <svg width="340" height="145" viewBox="0 0 340 145">
+              ${svgArrow(55, 130, 55, 16, "var(--text-muted)", 1.6, false)}
+              ${svgArrow(45, 45, 308, 45, "var(--text-muted)", 1.6, false)}
+              <text x="38" y="25" fill="var(--text)" font-style="italic" font-weight="bold" font-size="14">y</text>
+              <text x="314" y="49" fill="var(--text)" font-style="italic" font-weight="bold" font-size="14">t</text>
+              <path d="M 55 45 Q 175 48 285 122" fill="none" stroke="var(--negative)" stroke-width="2.8"/>
+            </svg>`,
+
+          // 10. Transferencia 1: q < 0 en campo E hacia +y (Pestaña 3 - Q1)
+          t3_q_neg_Eup: `
+            <svg width="350" height="155" viewBox="0 0 350 155">
+              ${svgPlates(45, 260, 18, 130, "−", "+")}
+              ${svgArrow(90, 126, 90, 28, "var(--field)", 1.8, true)}
+              ${svgArrow(260, 126, 260, 28, "var(--field)", 1.8, true)}
+              ${svgVecLabel("E", "", 274, 80, "var(--field)")}
+              <circle cx="175" cy="76" r="13" fill="var(--negative)"/>
+              <text x="175" y="81" text-anchor="middle" fill="#fff" font-weight="bold" font-size="15">−</text>
+              <text x="158" y="106" fill="var(--text)" font-style="italic" font-size="13">q &lt; 0</text>
+            </svg>`,
+
+          // 11. Transferencia 3: Componentes vx y vy en 4.º cuadrante (Pestaña 3 - Q3)
+          t3_comp_v: `
+            <svg width="350" height="150" viewBox="0 0 350 150">
+              <line x1="70" y1="35" x2="290" y2="35" stroke="var(--text-muted)" stroke-width="1.3" stroke-dasharray="4,3"/>
+              <line x1="110" y1="15" x2="110" y2="135" stroke="var(--text-muted)" stroke-width="1.3" stroke-dasharray="4,3"/>
+              ${svgArrow(110, 35, 235, 35, "var(--negative)", 2.5, false)}
+              ${svgVecLabel("v", "x", 168, 24, "var(--negative)", 14)}
+              ${svgArrow(110, 35, 110, 115, "var(--field)", 2.5, false)}
+              ${svgVecLabel("v", "y", 82, 80, "var(--field)", 14)}
+              ${svgArrow(110, 35, 235, 115, "var(--velocity)", 3.0, false)}
+              ${svgVecLabel("v", "", 242, 122, "var(--velocity)", 15)}
+              <path d="M 145 35 A 35 35 0 0 1 139 54" fill="none" stroke="var(--positive)" stroke-width="2"/>
+              <text x="150" y="54" fill="var(--positive)" font-weight="bold" font-style="italic" font-size="14">α</text>
+            </svg>`
+        };
+
+        return figures[figType] ? `${wrapStart}${figures[figType]}${wrapEnd}` : "";
+      }
+      /* ================= BANCOS DE 5 PREGUNTAS (ESCALA 0 A 10, +2 CADA UNA) ================= */
+      function shuffleQuestion(item) {
+        const indexed = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+        for (let i = indexed.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+        }
+        return {
+          ...item,
+          opts: indexed.map((o) => o.text),
+          ans: indexed.findIndex((o) => o.isCorrect)
+        };
+      }
+
+      function renderQuiz(containerId, scoreId, questions) {
+        const container = document.getElementById(containerId);
+        const scoreEl = document.getElementById(scoreId);
+        let correctCount = 0;
+
+        function updateScore() {
+          const score = (correctCount / questions.length) * 10;
+          scoreEl.textContent = `Puntaje: ${score} / 10`;
+        }
+
+        container.innerHTML = "";
+        updateScore();
+
+        questions.forEach((rawItem, idx) => {
+          const item = shuffleQuestion(rawItem);
+          const box = document.createElement("div");
+          box.className = "question-box";
+
+          const title = document.createElement("div");
+          title.className = "question-title";
+          title.innerHTML = `${idx + 1}. ${item.q}`;
+          box.appendChild(title);
+
+          if (item.fig) {
+            const figWrap = document.createElement("div");
+            figWrap.innerHTML = buildQuestionSVG(item.fig);
+            box.appendChild(figWrap.firstElementChild);
+          }
+
+          const list = document.createElement("div");
+          list.className = "options-list";
+
+          const fb = document.createElement("div");
+          fb.className = "feedback-msg";
+
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.innerHTML = optText;
+
+            btn.addEventListener("click", () => {
+              const allBtns = list.querySelectorAll("button");
+              allBtns.forEach((b) => (b.disabled = true));
+
+              if (oIdx === item.ans) {
+                btn.classList.add("correct");
+                correctCount++;
+                fb.className = "feedback-msg show ok";
+                fb.innerHTML = `<strong>¡Correcto! (+2 puntos)</strong> ${item.exp}`;
+              } else {
+                btn.classList.add("incorrect");
+                allBtns[item.ans].classList.add("correct");
+                fb.className = "feedback-msg show err";
+                fb.innerHTML = `<strong>Revisa el concepto:</strong> ${item.exp}`;
+              }
+              updateScore();
+            });
+
+            list.appendChild(btn);
+          });
+
+          box.appendChild(list);
+          box.appendChild(fb);
+          container.appendChild(box);
+
+          if (idx < questions.length - 1) {
+            const hr = document.createElement("hr");
+            hr.className = "q-divider";
+            container.appendChild(hr);
+          }
+        });
+      }
+
+      function getTab1Questions(orient) {
+        const base = [
+          {
+            fig: "q_neg_E_down",
+            q: "Observa el esquema: el campo eléctrico <span class='vec'>E</span> tiene dirección vertical y sentido −y (hacia abajo), y la partícula posee carga negativa (<em>q</em> &lt; 0). ¿Cuál es la dirección y el sentido de la fuerza eléctrica <span class='vec'>F</span><sub>e</sub>?",
+            opts: [
+              "Dirección vertical y sentido −y (mismo sentido que el campo).",
+              "Dirección vertical y sentido +y (sentido opuesto al campo).",
+              "Dirección horizontal y sentido +x (perpendicular al campo)."
+            ],
+            ans: 1,
+            exp: "Como <span class='vec'>F</span><sub>e</sub> = <em>q</em> · <span class='vec'>E</span> y <em>q</em> &lt; 0, la fuerza conserva la dirección vertical pero apunta en sentido opuesto (+y)."
+          },
+          {
+            fig: "double_E_field",
+            q: "Como compara el esquema, si duplicas la intensidad del campo eléctrico uniforme <em>E</em> manteniendo constantes <em>q</em> y <em>m</em>, ¿qué sucede con el módulo de la aceleración?",
+            opts: [
+              "Se mantiene igual porque el campo sigue siendo uniforme.",
+              "Se reduce a la mitad.",
+              "Se duplica, pues <em>a</em> = <em>F</em><sub>e</sub> / <em>m</em> = |<em>q</em>| <em>E</em> / <em>m</em>."
+            ],
+            ans: 2,
+            exp: "Al duplicarse <em>E</em>, el módulo de la fuerza eléctrica se duplica y también lo hace el módulo de la aceleración."
+          },
+          {
+            fig: "q_pos_vup_Edown",
+            q: "Como muestra la figura, una carga positiva ingresa con velocidad inicial <span class='vec'>v</span><sub>0</sub> hacia +y (arriba) en un campo <span class='vec'>E</span> de sentido −y (abajo). ¿Cómo evoluciona su movimiento?",
+            opts: [
+              "Frena hasta detenerse instantáneamente y luego acelera hacia −y.",
+              "Aumenta su rapidez hacia +y desde el primer instante.",
+              "Mantiene velocidad constante durante todo el trayecto."
+            ],
+            ans: 0,
+            exp: "Para <em>q</em> &gt; 0, <span class='vec'>F</span><sub>e</sub> y <span class='vec'>a</span> apuntan hacia −y; al oponerse a <span class='vec'>v</span><sub>0</sub>, primero frenan el avance hacia +y y luego invierten el sentido."
+          },
+          {
+            fig: "q_zero_field",
+            q: "Si una partícula no tiene carga neta (<em>q</em> = 0) y entra a un campo eléctrico uniforme <span class='vec'>E</span> con velocidad inicial <span class='vec'>v</span><sub>0</sub>, ¿qué fuerza eléctrica experimenta?",
+            opts: [
+              "Una fuerza eléctrica nula (<span class='vec'>F</span><sub>e</sub> = <span class='vec'>0</span>), por lo que conserva su velocidad.",
+              "Una fuerza en el sentido de <span class='vec'>E</span>.",
+              "Una fuerza perpendicular a <span class='vec'>v</span><sub>0</sub>."
+            ],
+            ans: 0,
+            exp: "Sin carga eléctrica neta no hay interacción electrostática (<span class='vec'>F</span><sub>e</sub> = 0 · <span class='vec'>E</span> = <span class='vec'>0</span>)."
+          }
+        ];
+
+        if (orient === "CT") {
+          base.push({
+            fig: "ct_work_disp",
+            q: "<strong>[Ciencia y Tecnología · Enfoque energético]</strong> Observa el esquema: una carga positiva parte del reposo y se desplaza un tramo Δ<em>d</em> en el mismo sentido que la fuerza eléctrica <span class='vec'>F</span><sub>e</sub>. Desde el trabajo mecánico (<em>W</em><sub>e</sub> = <em>F</em><sub>e</sub> · Δ<em>d</em>), ¿qué ocurre con su energía cinética?",
+            opts: [
+              "Aumenta (Δ<em>E</em><sub>c</sub> = <em>F</em><sub>e</sub> · Δ<em>d</em> &gt; 0), porque la fuerza realiza trabajo positivo sobre la carga.",
+              "Disminuye porque el campo eléctrico frena siempre a la partícula.",
+              "Permanece nula porque un campo uniforme no modifica la energía cinética."
+            ],
+            ans: 0,
+            exp: "Al actuar una fuerza neta a favor del desplazamiento, realiza trabajo positivo e incrementa la energía cinética. Este vínculo entre fuerza, trabajo y energía será clave al estudiar diferencia de potencial eléctrico."
+          });
+        } else {
+          base.push({
+            fig: "cv_ions_field",
+            q: "<strong>[Ciencias de la Vida]</strong> En el medio acuoso representado con campo eléctrico uniforme, un catión (+<em>q</em>) y un anión (−<em>q</em>) se ubican en la misma región. ¿Cómo se orientan las fuerzas eléctricas sobre ambos iones?",
+            opts: [
+              "En sentidos opuestos a lo largo de la misma dirección del campo eléctrico.",
+              "Ambos en el sentido del campo eléctrico.",
+              "En direcciones perpendiculares entre sí."
+            ],
+            ans: 0,
+            exp: "Cargas de signos opuestos experimentan fuerzas eléctricas de igual dirección (la del campo) pero de sentidos contrarios, principio base de técnicas de separación como la electroforesis."
+          });
+        }
+        return base;
+      }
+
+      function getTab2Questions(orient) {
+        const base = [
+          {
+            fig: "deflexion_2d",
+            q: "En el dispositivo mostrado, un electrón ingresa horizontalmente (sentido +x) a un campo eléctrico vertical. ¿Por qué <em>v<sub>x</sub></em> no cambia?",
+            opts: [
+              "Porque el campo eléctrico no actúa sobre electrones.",
+              "Porque la fuerza eléctrica es vertical (<em>F<sub>ex</sub></em> = 0), entonces <em>a<sub>x</sub></em> = 0 (MRU en <em>x</em>).",
+              "Porque el electrón no tiene masa."
+            ],
+            ans: 1,
+            exp: "Una fuerza puramente vertical no produce aceleración horizontal; en el eje <em>x</em> la velocidad permanece constante."
+          },
+          {
+            fig: "deflexion_2d",
+            q: "Observando la región de placas de longitud <em>L</em>, si aumentas la rapidez inicial horizontal <em>v</em><sub>0<em>x</em></sub> manteniendo fijos <em>L</em> y <em>E</em>, ¿cómo cambia el tiempo de vuelo entre las placas?",
+            opts: [
+              "Aumenta.",
+              "Disminuye (<em>t</em> = <em>L</em> / <em>v</em><sub>0<em>x</em></sub>).",
+              "No cambia."
+            ],
+            ans: 1,
+            exp: "A mayor rapidez horizontal constante, se recorre la longitud <em>L</em> en menor tiempo: <em>t</em> = <em>L</em> / <em>v</em><sub>0<em>x</em></sub>."
+          },
+          {
+            fig: "elec_vs_prot",
+            q: "Como ilustra la comparación, un protón y un electrón ingresan con igual <em>v</em><sub>0<em>x</em></sub> al mismo campo <span class='vec'>E</span>. ¿Cuál presenta mayor deflexión vertical en el mismo tiempo?",
+            opts: [
+              "El electrón, por tener muchísimo menor masa (mayor módulo de aceleración <em>a<sub>y</sub></em> = |<em>q</em>| <em>E</em> / <em>m</em>).",
+              "El protón, por tener mayor carga.",
+              "Ambos presentan exactamente igual deflexión."
+            ],
+            ans: 0,
+            exp: "Como <em>a<sub>y</sub></em> es inversamente proporcional a la masa y el electrón es mucho menos masivo que el protón, experimenta una aceleración de mayor módulo."
+          },
+          {
+            fig: "deflexion_2d",
+            q: "¿Qué forma geométrica describe la trayectoria mostrada en la figura cuando una carga entra perpendicularmente a un campo eléctrico uniforme?",
+            opts: [
+              "Circunferencia.",
+              "Parábola (combinación de MRU en <em>x</em> y MRUV en <em>y</em>).",
+              "Línea recta inclinada."
+            ],
+            ans: 1,
+            exp: "Como <em>x</em> varía linealmente con <em>t</em> y <em>y</em> varía cuadráticamente con <em>t</em>, eliminar <em>t</em> conduce a una ecuación cuadrática (parábola)."
+          }
+        ];
+
+        if (orient === "CT") {
+          base.push({
+            fig: "deflexion_2d",
+            q: "<strong>[Ciencia y Tecnología · Enfoque energético]</strong> Al atravesar el campo eléctrico uniforme de la figura con una fuerza eléctrica que tiene componente a favor del desplazamiento, ¿cómo cambia el módulo de la velocidad resultante <em>v</em> a la salida respecto de <em>v</em><sub>0</sub>?",
+            opts: [
+              "Aumenta, porque el trabajo de la fuerza eléctrica incrementa la energía cinética de la partícula.",
+              "Disminuye siempre, independientemente del sentido de la fuerza.",
+              "Permanece exactamente igual que <em>v</em><sub>0</sub>."
+            ],
+            ans: 0,
+            exp: "Cuando la fuerza eléctrica realiza trabajo positivo, aumenta la energía cinética y, por tanto, la rapidez resultante <em>v</em>. Más adelante relacionaremos este cambio energético con la diferencia de potencial eléctrico."
+          });
+        } else {
+          base.push({
+            fig: "graph_yt_down",
+            q: "<strong>[Ciencias de la Vida]</strong> Observa la gráfica <em>y</em>(<em>t</em>) obtenida para la migración de una partícula cargada: la curva se abre hacia abajo (valores negativos de <em>y</em>). ¿Qué indica respecto del movimiento vertical?",
+            opts: [
+              "Que el desplazamiento vertical se produce en el sentido −y.",
+              "Que la partícula se detiene en el eje <em>x</em>.",
+              "Que el campo eléctrico es nulo."
+            ],
+            ans: 0,
+            exp: "Una posición <em>y</em> negativa en la gráfica <em>y</em>(<em>t</em>) indica que la partícula se desplaza hacia el semieje negativo de las <em>y</em>."
+          });
+        }
+        return base;
+      }
+
+      function generateTransferQuestions(orient) {
+        const E1 = [250, 400, 500, 600][Math.floor(Math.random() * 4)];
+        const qMicro = [2, 3, 4][Math.floor(Math.random() * 3)];
+        const F1 = qMicro * 1e-18 * E1;
+
+        const vx = [2.0, 2.5, 4.0][Math.floor(Math.random() * 3)];
+        const vy = [1.5, 2.0, 3.0][Math.floor(Math.random() * 3)];
+        const vmag = Math.hypot(vx, vy);
+        const alpha = Math.atan2(vy, vx) * (180 / Math.PI);
+
+        const Lcm = [8, 10, 12][Math.floor(Math.random() * 3)];
+        const tNs = ((Lcm / 100) / (vx * 1e6)) * 1e9;
+        const dMeters = 0.05;
+        const workJ = F1 * dMeters;
+
+        const q1 = {
+          fig: "t3_q_neg_Eup",
+          q: `Según el esquema, una partícula con carga <em>q</em> = −${fmtComma(qMicro, 1)} × 10<sup>−18</sup> C está en un campo eléctrico uniforme de módulo <em>E</em> = ${E1} N/C, dirección vertical y sentido +y. Determina <span class="vec">F</span><sub>e</sub>.`,
+          opts: [
+            `Módulo ${fmtSciHTML(F1, 1)} N, dirección vertical y sentido −y.`,
+            `Módulo ${fmtSciHTML(F1, 1)} N, dirección vertical y sentido +y.`,
+            `Módulo ${fmtSciHTML(E1 / (qMicro * 1e-18), 1)} N, dirección horizontal y sentido +x.`
+          ],
+          ans: 0,
+          exp: `<em>F</em><sub>e</sub> = |<em>q</em>| · <em>E</em> = ${fmtSciHTML(F1, 1)} N. Por ser carga negativa, el sentido es opuesto al campo (−y).`
+        };
+
+        const q2 = {
+          fig: "deflexion_2d",
+          q: `Como se representa en el esquema, una partícula entra horizontalmente con rapidez constante <em>v</em><sub>0<em>x</em></sub> = ${fmtComma(vx, 1)} × 10<sup>6</sup> m/s en una región de longitud <em>L</em> = ${Lcm} cm. Calcula el tiempo de vuelo en esa región.`,
+          opts: [
+            `${fmtComma(tNs, 1)} ns (${fmtSciHTML(tNs * 1e-9, 2)} s)`,
+            `${fmtComma(tNs * 10, 1)} ns (${fmtSciHTML(tNs * 1e-8, 2)} s)`,
+            `${fmtComma(tNs / 2, 1)} ns (${fmtSciHTML((tNs / 2) * 1e-9, 2)} s)`
+          ],
+          ans: 0,
+          exp: `En el eje <em>x</em> (MRU): <em>t</em> = <em>L</em> / <em>v</em><sub>0<em>x</em></sub> = ${fmtComma(tNs, 1)} ns.`
+        };
+
+        const q3 = {
+          fig: "t3_comp_v",
+          q: `Como se representa en el diagrama vectorial, a la salida de la región de campo las componentes de velocidad son <em>v<sub>x</sub></em> = +${fmtComma(vx, 1)} × 10<sup>6</sup> m/s y <em>v<sub>y</sub></em> = −${fmtComma(vy, 1)} × 10<sup>6</sup> m/s. Calcula el módulo <em>v</em> y el ángulo agudo <em>α</em> con la horizontal.`,
+          opts: [
+            `<em>v</em> = ${fmtComma(vmag, 2)} × 10<sup>6</sup> m/s ; <em>α</em> = ${fmtComma(alpha, 1)}° bajo la horizontal`,
+            `<em>v</em> = ${fmtComma(vx + vy, 2)} × 10<sup>6</sup> m/s ; <em>α</em> = ${fmtComma(90 - alpha, 1)}° bajo la horizontal`,
+            `<em>v</em> = ${fmtComma(vmag, 2)} × 10<sup>6</sup> m/s ; <em>α</em> = ${fmtComma(90 - alpha, 1)}° sobre la horizontal`
+          ],
+          ans: 0,
+          exp: `<em>v</em> = √<span class="radicand"><em>v<sub>x</sub></em>² + <em>v<sub>y</sub></em>²</span> = ${fmtComma(vmag, 2)} × 10<sup>6</sup> m/s y arctg(<em>α</em>) = |<em>v<sub>y</sub></em>| / |<em>v<sub>x</sub></em>| ⇒ <em>α</em> = ${fmtComma(alpha, 1)}° bajo la horizontal.`
+        };
+
+        const q4 = {
+          fig: "double_E_field",
+          q: `Observando la comparación de campos, si el módulo del campo eléctrico pasa de ${E1} N/C a ${E1 * 2} N/C sobre la misma carga de módulo ${fmtComma(qMicro, 1)} × 10<sup>−18</sup> C, ¿cuánto vale ahora el módulo de la fuerza eléctrica?`,
+          opts: [
+            `${fmtSciHTML(F1 * 2, 1)} N`,
+            `${fmtSciHTML(F1, 1)} N`,
+            `${fmtSciHTML(F1 / 2, 1)} N`
+          ],
+          ans: 0,
+          exp: `Al duplicarse <em>E</em>, el módulo de la fuerza eléctrica también se duplica: ${fmtSciHTML(F1 * 2, 1)} N.`
+        };
+
+        const q5 = orient === "CT"
+          ? {
+              fig: "ct_work_disp",
+              q: `<strong>[Ciencia y Tecnología · Enfoque energético]</strong> Como ilustra la figura, una fuerza eléctrica de módulo ${fmtSciHTML(F1, 1)} N actúa en el mismo sentido que un desplazamiento de 0,05 metros. ¿Cuál es el trabajo realizado por esa fuerza (y la variación de energía cinética si es la única fuerza)?`,
+              opts: [
+                `${fmtSciHTML(workJ, 2)} J`,
+                `${fmtSciHTML(workJ / 10, 2)} J`,
+                `${fmtSciHTML(F1 / 0.05, 2)} J`
+              ],
+              ans: 0,
+              exp: `<em>W</em><sub>e</sub> = <em>F</em><sub>e</sub> · Δ<em>d</em> = (${fmtSciHTML(F1, 1)} N)(0,05 metros) = ${fmtSciHTML(workJ, 2)} J, que coincide con Δ<em>E</em><sub>c</sub> (anticipo para estudiar luego diferencia de potencial eléctrico).`
+            }
+          : {
+              fig: "cv_ions_field",
+              q: `<strong>[Ciencias de la Vida]</strong> Observando el esquema de iones en campo uniforme, si una partícula cargada con <em>q</em> = +${fmtComma(qMicro, 1)} × 10<sup>−18</sup> C se coloca en un campo <em>E</em> = ${E1} N/C de sentido +y, ¿en qué sentido apunta <span class="vec">F</span><sub>e</sub>?`,
+              opts: [
+                "En el sentido +y (mismo sentido que el campo eléctrico).",
+                "En el sentido −y (opuesto al campo eléctrico).",
+                "En el sentido −x."
+              ],
+              ans: 0,
+              exp: "Al ser positiva la carga (<em>q</em> &gt; 0), la fuerza eléctrica tiene la misma dirección y el mismo sentido que el campo eléctrico (+y)."
+            };
+
+        return [q1, q2, q3, q4, q5];
+      }
+
+      function applyOrientation() {
+        currentOrient = document.getElementById("selOrient").value;
+        const labelOrient = currentOrient === "CT" ? "Ciencia y Tecnología" : "Ciencias de la Vida";
+        document.getElementById("headerSubtitle").textContent =
+          `Física · 3.º EMS · ${labelOrient} · Liceo IPOLL · Prof. Ernesto Medeiros`;
+
+        renderQuiz("quiz_t1_container", "score_t1", getTab1Questions(currentOrient));
+        renderQuiz("quiz_t2_container", "score_t2", getTab2Questions(currentOrient));
+        renderQuiz("quiz_t3_container", "score_t3", generateTransferQuestions(currentOrient));
+      }
+
+      document.getElementById("selOrient").addEventListener("change", applyOrientation);
+      document.getElementById("btn_t3_regen").addEventListener("click", () => {
+        renderQuiz("quiz_t3_container", "score_t3", generateTransferQuestions(currentOrient));
+      });
+
+      /* Inicialización */
+      reset1();
+      reset2();
+      updateTab4();
+      applyOrientation();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
